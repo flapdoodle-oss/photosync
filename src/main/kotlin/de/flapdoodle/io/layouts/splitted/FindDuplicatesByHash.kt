@@ -6,11 +6,12 @@ import de.flapdoodle.photosync.filehash.FullHash
 import de.flapdoodle.photosync.filehash.Hash
 import de.flapdoodle.photosync.filehash.MonitoringHasher
 import de.flapdoodle.photosync.filehash.SizedQuickHash
+import de.flapdoodle.photosync.filehash.SizedTripleHash
 import de.flapdoodle.photosync.progress.Monitor
 import java.nio.file.Path
 
 object FindDuplicatesByHash {
-  val hasher = MonitoringHasher(SizedQuickHash)
+  val hasher = MonitoringHasher(SizedTripleHash)
   val safeHasher = MonitoringHasher(FullHash)
 
   fun find(src: Node.Top, safeHash: Boolean): Map<Grouped, List<Path>> {
