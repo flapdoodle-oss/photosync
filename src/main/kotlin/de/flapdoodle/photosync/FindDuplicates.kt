@@ -14,6 +14,8 @@ import de.flapdoodle.io.layouts.splitted.FindDuplicatesByHash
 import de.flapdoodle.photosync.filehash.*
 import de.flapdoodle.photosync.progress.Monitor
 import de.flapdoodle.photosync.progress.Statistic
+import java.nio.file.Files
+import java.nio.file.Path
 import java.util.regex.Pattern
 
 object FindDuplicates {
@@ -50,7 +52,7 @@ object FindDuplicates {
 
     override fun run() {
       Statistic.collectAndReport {
-        val matches = Monitor.execute {
+        val matches: Map<FindDuplicatesByHash.Grouped, List<Path>> = Monitor.execute {
           val src = FileTrees.walkFileTree(source, listener = {
             Monitor.message("source $it")
           })
@@ -69,7 +71,9 @@ object FindDuplicates {
           }
         }
 
-        matches.forEach { (grouped, paths) ->
+        val sorted = matches.entries.sortedBy({ (key, list) -> list.maxOfOrNull { Files.size(it) } ?: 0 })
+        
+        sorted.forEach { (grouped, paths) ->
           when (grouped) {
             is FindDuplicatesByHash.Grouped.BySize -> {
               require(paths.size == 1)
